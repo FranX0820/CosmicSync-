@@ -2,26 +2,230 @@
 const canvas = document.getElementById("spaceCanvas");
 const ctx = canvas.getContext("2d");
 
-let width, height, stars = [], shootingStars = [];
+let width = 0;
+let height = 0;
+let stars = [];
+let planets = [];
+let shootingStars = [];
 
-function resizeCanvas() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
-  createStars();
-}
+const pointer = {
+  x: null,
+  y: null,
+  active: false,
+  connectRadius: 155,
+  maxLinks: 6
+};
+
+const PLANET_PRESETS = [
+  {
+    radiusRatio: 0.045,
+    minR: 26,
+    maxR: 62,
+    core: "rgba(92, 178, 255, 0.34)",
+    shadow: "rgba(6, 15, 42, 0.92)",
+    halo: "rgba(86, 180, 255, 0.14)",
+    ring: true,
+    ringTilt: -0.34
+  },
+  {
+    radiusRatio: 0.03,
+    minR: 18,
+    maxR: 40,
+    core: "rgba(130, 148, 255, 0.30)",
+    shadow: "rgba(10, 12, 36, 0.94)",
+    halo: "rgba(116, 140, 255, 0.12)",
+    ring: false,
+    ringTilt: 0.2
+  },
+  {
+    radiusRatio: 0.022,
+    minR: 14,
+    maxR: 28,
+    core: "rgba(69, 230, 176, 0.24)",
+    shadow: "rgba(5, 22, 34, 0.94)",
+    halo: "rgba(69, 230, 176, 0.10)",
+    ring: false,
+    ringTilt: 0
+  }
+];
 
 function createStars() {
   stars = [];
-  const count = Math.min(200, Math.floor((width * height) / 7000));
+  const count = Math.min(220, Math.max(90, Math.floor((width * height) / 6800)));
   for (let i = 0; i < count; i++) {
     stars.push({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 1.6 + 0.4,
-      speed: Math.random() * 0.25 + 0.05,
-      alpha: Math.random() * 0.7 + 0.3,
-      twinkle: Math.random() * 0.02 + 0.005
+      vx: (Math.random() - 0.5) * 0.14,
+      vy: Math.random() * 0.22 + 0.04,
+      r: Math.random() * 1.65 + 0.45,
+      alpha: Math.random() * 0.65 + 0.3,
+      phase: Math.random() * Math.PI * 2,
+      twinkleSpeed: Math.random() * 0.0022 + 0.0008
     });
+  }
+}
+
+function createPlanets() {
+  const anchors = [
+    { x: 0.14, y: 0.26 },
+    { x: 0.86, y: 0.68 },
+    { x: 0.74, y: 0.20 }
+  ];
+
+  planets = PLANET_PRESETS.map((preset, idx) => {
+    const base = Math.min(width, height) * preset.radiusRatio;
+    const radius = Math.max(preset.minR, Math.min(preset.maxR, base));
+    const anchor = anchors[idx % anchors.length];
+
+    return {
+      ...preset,
+      radius,
+      x: width * anchor.x,
+      y: height * anchor.y,
+      driftAngle: Math.random() * Math.PI * 2,
+      driftSpeed: 0.00025 + idx * 0.00008,
+      driftX: 18 + idx * 8,
+      driftY: 12 + idx * 6,
+      parallax: 0.012 + idx * 0.006
+    };
+  });
+}
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  createStars();
+  createPlanets();
+}
+
+function drawNebula() {
+  const g1 = ctx.createRadialGradient(
+    width * 0.2,
+    height * 0.25,
+    16,
+    width * 0.2,
+    height * 0.25,
+    width * 0.46
+  );
+  g1.addColorStop(0, "rgba(32, 95, 210, 0.15)");
+  g1.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, width, height);
+
+  const g2 = ctx.createRadialGradient(
+    width * 0.82,
+    height * 0.72,
+    16,
+    width * 0.82,
+    height * 0.72,
+    width * 0.42
+  );
+  g2.addColorStop(0, "rgba(86, 180, 255, 0.10)");
+  g2.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, width, height);
+}
+
+function drawPlanets(now) {
+  const pxOffset = pointer.active && pointer.x !== null ? (pointer.x - width / 2) : 0;
+  const pyOffset = pointer.active && pointer.y !== null ? (pointer.y - height / 2) : 0;
+
+  for (const p of planets) {
+    const x = p.x + Math.cos(now * p.driftSpeed + p.driftAngle) * p.driftX - pxOffset * p.parallax;
+    const y = p.y + Math.sin(now * p.driftSpeed * 0.85 + p.driftAngle) * p.driftY - pyOffset * p.parallax;
+
+    // Outer atmosphere halo
+    const halo = ctx.createRadialGradient(x, y, p.radius * 0.75, x, y, p.radius * 1.9);
+    halo.addColorStop(0, p.halo);
+    halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(x, y, p.radius * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Planet sphere
+    const sphere = ctx.createRadialGradient(
+      x - p.radius * 0.35,
+      y - p.radius * 0.35,
+      p.radius * 0.12,
+      x,
+      y,
+      p.radius
+    );
+    sphere.addColorStop(0, p.core);
+    sphere.addColorStop(0.68, "rgba(14, 29, 68, 0.78)");
+    sphere.addColorStop(1, p.shadow);
+
+    ctx.fillStyle = sphere;
+    ctx.beginPath();
+    ctx.arc(x, y, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle orbital ring
+    if (p.ring) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(p.ringTilt);
+      ctx.strokeStyle = "rgba(138, 208, 255, 0.24)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.radius * 1.72, p.radius * 0.42, 0, Math.PI * 0.08, Math.PI * 1.92);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function drawConstellations() {
+  if (!pointer.active || pointer.x === null || pointer.y === null) return;
+
+  const nearby = [];
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    const dx = s.x - pointer.x;
+    const dy = s.y - pointer.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < pointer.connectRadius) {
+      nearby.push({ star: s, dist });
+    }
+  }
+
+  nearby.sort((a, b) => a.dist - b.dist);
+  const activeNodes = nearby.slice(0, pointer.maxLinks);
+
+  // Connect cursor to nearest stars
+  for (const item of activeNodes) {
+    const strength = 1 - item.dist / pointer.connectRadius;
+    ctx.strokeStyle = `rgba(138, 208, 255, ${(strength * 0.36).toFixed(3)})`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(pointer.x, pointer.y);
+    ctx.lineTo(item.star.x, item.star.y);
+    ctx.stroke();
+  }
+
+  // Weave constellation lines between neighboring stars near the cursor
+  for (let i = 0; i < activeNodes.length; i++) {
+    for (let j = i + 1; j < activeNodes.length; j++) {
+      const a = activeNodes[i].star;
+      const b = activeNodes[j].star;
+      const segDist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (segDist < 115) {
+        const alpha = (1 - segDist / 115) * 0.22;
+        ctx.strokeStyle = `rgba(86, 180, 255, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
   }
 }
 
@@ -37,37 +241,33 @@ function spawnShootingStar() {
   }
 }
 
-function animateSpace() {
+function animateSpace(now = 0) {
   ctx.clearRect(0, 0, width, height);
 
-  // Subtle nebula glow
-  const g1 = ctx.createRadialGradient(width * 0.2, height * 0.25, 20, width * 0.2, height * 0.25, width * 0.45);
-  g1.addColorStop(0, "rgba(32, 95, 210, 0.14)");
-  g1.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = g1;
-  ctx.fillRect(0, 0, width, height);
-
-  const g2 = ctx.createRadialGradient(width * 0.82, height * 0.72, 20, width * 0.82, height * 0.72, width * 0.4);
-  g2.addColorStop(0, "rgba(86, 180, 255, 0.09)");
-  g2.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = g2;
-  ctx.fillRect(0, 0, width, height);
+  drawNebula();
+  drawPlanets(now);
 
   // Stars
   for (const s of stars) {
-    s.y += s.speed;
-    if (s.y > height) {
-      s.y = -2;
+    s.x += s.vx;
+    s.y += s.vy;
+    if (s.y > height + 4) {
+      s.y = -4;
       s.x = Math.random() * width;
     }
-    s.alpha += Math.sin(Date.now() * s.twinkle) * 0.008;
-    const clampedAlpha = Math.max(0.2, Math.min(1, s.alpha));
+    if (s.x < -4) s.x = width + 4;
+    if (s.x > width + 4) s.x = -4;
+
+    const twinkle = Math.sin(now * s.twinkleSpeed + s.phase) * 0.22;
+    const clampedAlpha = Math.max(0.18, Math.min(1, s.alpha + twinkle));
 
     ctx.beginPath();
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(210, 232, 255, ${clampedAlpha})`;
+    ctx.fillStyle = `rgba(210, 232, 255, ${clampedAlpha.toFixed(3)})`;
     ctx.fill();
   }
+
+  drawConstellations();
 
   // Shooting stars
   spawnShootingStar();
@@ -77,7 +277,12 @@ function animateSpace() {
     st.y += st.speed * 0.55;
     st.alpha -= 0.018;
 
-    const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.len, st.y - st.len * 0.55);
+    const grad = ctx.createLinearGradient(
+      st.x,
+      st.y,
+      st.x - st.len,
+      st.y - st.len * 0.55
+    );
     grad.addColorStop(0, `rgba(180, 228, 255, ${st.alpha})`);
     grad.addColorStop(1, "rgba(180, 228, 255, 0)");
 
@@ -94,10 +299,24 @@ function animateSpace() {
   requestAnimationFrame(animateSpace);
 }
 
+window.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return;
+  pointer.x = e.clientX;
+  pointer.y = e.clientY;
+  pointer.active = true;
+}, { passive: true });
+
+document.addEventListener("pointerleave", () => {
+  pointer.active = false;
+});
+
+window.addEventListener("blur", () => {
+  pointer.active = false;
+});
+
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
-animateSpace();
-
+requestAnimationFrame(animateSpace);
 // ===== 2. Astrology Data =====
 const MULANK_DATA = {
   1: { planet: "Sun (Surya)", desc: "Natural-born leaders who are ambitious, independent, and driven by purpose.", traits: ["Leadership", "Confidence", "Originality", "Determination"] },
@@ -273,3 +492,81 @@ document.getElementById("compatForm").addEventListener("submit", (e) => {
   document.getElementById("compatSummary").textContent = summary;
   document.getElementById("compatResult").classList.remove("hidden");
 });
+// ===== 7. Subtle Glowing Cursor & Scroll-Reveal =====
+(() => {
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isTouchDevice = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+  if (!prefersReducedMotion && !isTouchDevice) {
+    const glow = document.createElement("div");
+    glow.className = "cursor-glow";
+    glow.setAttribute("aria-hidden", "true");
+    document.body.appendChild(glow);
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let currentX = targetX;
+    let currentY = targetY;
+    let rafId = null;
+
+    const updateGlow = () => {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      glow.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+
+      if (Math.abs(targetX - currentX) > 0.2 || Math.abs(targetY - currentY) > 0.2) {
+        rafId = requestAnimationFrame(updateGlow);
+      } else {
+        rafId = null;
+      }
+    };
+
+    window.addEventListener("pointermove", (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      document.body.classList.add("cursor-active");
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateGlow);
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => {
+      document.body.classList.remove("cursor-active");
+    });
+
+    window.addEventListener("blur", () => {
+      document.body.classList.remove("cursor-active");
+    });
+  }
+
+  const revealTargets = document.querySelectorAll(
+    ".hero, .glass-card, .partner-box, .footer"
+  );
+
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    revealTargets.forEach((el) => el.classList.add("reveal-visible"));
+    return;
+  }
+
+  revealTargets.forEach((el, index) => {
+    el.classList.add("reveal-ready");
+    el.style.transitionDelay = `${Math.min(index * 70, 280)}ms`;
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("reveal-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0.12,
+      rootMargin: "0px 0px -40px 0px"
+    }
+  );
+
+  revealTargets.forEach((el) => observer.observe(el));
+})();

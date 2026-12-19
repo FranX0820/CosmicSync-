@@ -1,156 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CosmicSync — Astrology &amp; Compatibility</title>
-  <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+        rel="stylesheet" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CosmicSync — Astrology &amp; Compatibility</title>
+    <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
-  <!-- Dynamic Space Canvas -->
-  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+    <!-- Dynamic Space Canvas -->
+    <canvas id="spaceCanvas" aria-hidden="true"></canvas>
 
-  <!-- Navigation -->
-  <header class="navbar">
-    <div class="nav-container">
-      <a href="#hero" class="logo">
-        <span class="logo-dot"></span> CosmicSync
-      </a>
-      <nav class="nav-links">
-        <a href="#mulank-section">Mulank</a>
-        <a href="#sunsign-section">Sun Sign</a>
-        <a href="#compatibility-section">Compatibility</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Hero Section -->
-    <section id="hero" class="hero">
-      <p class="eyebrow">Numerology • Zodiac • Synergy</p>
-      <h1>Decode Your <span class="gradient-text">Cosmic Blueprint</span></h1>
-      <p class="subtitle">
-        Discover your Mulank number, explore your Sun Sign qualities, and measure relationship harmony across the stars.
-      </p>
-      <div class="hero-actions">
-        <a href="#mulank-section" class="btn btn-primary">Calculate Mulank</a>
-        <a href="#compatibility-section" class="btn btn-secondary">Check Compatibility</a>
-      </div>
-    </section>
-
-    <!-- 1. Mulank & Sun Sign Input Section -->
-    <section id="mulank-section" class="glass-card section">
-      <div class="section-header">
-        <h2>Mulank (Birth Number) Calculator</h2>
-        <p>Enter your Date of Birth to reveal your ruling planet, personality traits, and auto-sync your Sun Sign.</p>
-      </div>
-
-      <form id="dobForm" class="form-row">
-        <div class="input-group">
-          <label for="userDob">Date of Birth</label>
-          <input type="date" id="userDob" required />
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#hero" class="logo">
+                <span class="logo-dot"></span> CosmicSync
+            </a>
+            <nav class="nav-links">
+                <a href="#mulank-section">Mulank</a>
+                <a href="#sunsign-section">Sun Sign</a>
+                <a href="#compatibility-section">Compatibility</a>
+            </nav>
         </div>
-        <button type="submit" class="btn btn-primary">Reveal My Reading</button>
-      </form>
+    </header>
 
-      <div id="mulankResult" class="result-panel hidden">
-        <div class="mulank-badge">
-          <span id="mulankNumber">1</span>
-          <small>Mulank</small>
-        </div>
-        <div class="result-details">
-          <p class="step-math" id="mulankMath"></p>
-          <h3>Ruling Planet: <span id="mulankPlanet" class="accent"></span></h3>
-          <p id="mulankPersonality" class="description"></p>
-          <div id="mulankTraits" class="tag-list"></div>
-        </div>
-      </div>
-    </section>
+    <main class="container">
+        <!-- Hero Section -->
+        <section id="hero" class="hero">
+            <p class="eyebrow">Numerology • Zodiac • Synergy</p>
+            <h1>Decode Your <span class="gradient-text">Cosmic Blueprint</span></h1>
+            <p class="subtitle">
+                Discover your Mulank number, explore your Sun Sign qualities, and measure relationship harmony across
+                the stars.
+            </p>
+            <div class="hero-actions">
+                <a href="#mulank-section" class="btn btn-primary">Calculate Mulank</a>
+                <a href="#compatibility-section" class="btn btn-secondary">Check Compatibility</a>
+            </div>
+        </section>
 
-    <!-- 2. Sun Sign Explorer -->
-    <section id="sunsign-section" class="glass-card section">
-      <div class="section-header">
-        <h2>Sun Sign (Zodiac) Explorer</h2>
-        <p>Automatically highlights your sign from your Date of Birth, or click any sign below to explore its qualities.</p>
-      </div>
+        <!-- 1. Mulank & Sun Sign Input Section -->
+        <section id="mulank-section" class="glass-card section">
+            <div class="section-header">
+                <h2>Mulank (Birth Number) Calculator</h2>
+                <p>Enter your Date of Birth to reveal your ruling planet, personality traits, and auto-sync your Sun
+                    Sign.</p>
+            </div>
 
-      <div id="signGrid" class="sign-grid"></div>
+            <form id="dobForm" class="form-row">
+                <div class="input-group">
+                    <label for="userDob">Date of Birth</label>
+                    <input type="date" id="userDob" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Reveal My Reading</button>
+            </form>
 
-      <div id="signDetail" class="result-panel">
-        <div class="sign-icon-box" id="signIcon">♈</div>
-        <div class="result-details">
-          <div class="sign-title-row">
-            <h3 id="signName">Aries</h3>
-            <span id="signElement" class="element-badge">Fire</span>
-          </div>
-          <p class="date-range" id="signDates">Mar 21 – Apr 19</p>
-          <p id="signQualities" class="description"></p>
-          <div id="signStrengths" class="tag-list"></div>
-        </div>
-      </div>
-    </section>
+            <div id="mulankResult" class="result-panel hidden">
+                <div class="mulank-badge">
+                    <span id="mulankNumber">1</span>
+                    <small>Mulank</small>
+                </div>
+                <div class="result-details">
+                    <p class="step-math" id="mulankMath"></p>
+                    <h3>Ruling Planet: <span id="mulankPlanet" class="accent"></span></h3>
+                    <p id="mulankPersonality" class="description"></p>
+                    <div id="mulankTraits" class="tag-list"></div>
+                </div>
+            </div>
+        </section>
 
-    <!-- 3. Compatibility Checker -->
-    <section id="compatibility-section" class="glass-card section">
-      <div class="section-header">
-        <h2>Love Compatibility Checker</h2>
-        <p>Compare Mulank synergy and Sun Sign element harmony between two partners.</p>
-      </div>
+        <!-- 2. Sun Sign Explorer -->
+        <section id="sunsign-section" class="glass-card section">
+            <div class="section-header">
+                <h2>Sun Sign (Zodiac) Explorer</h2>
+                <p>Automatically highlights your sign from your Date of Birth, or click any sign below to explore its
+                    qualities.</p>
+            </div>
 
-      <form id="compatForm" class="compat-grid">
-        <div class="partner-box">
-          <h3>Male Partner</h3>
-          <div class="input-group">
-            <label for="maleName">Name</label>
-            <input type="text" id="maleName" placeholder="e.g., Rohan" required />
-          </div>
-          <div class="input-group">
-            <label for="maleDob">Date of Birth</label>
-            <input type="date" id="maleDob" required />
-          </div>
-        </div>
+            <div id="signGrid" class="sign-grid"></div>
 
-        <div class="partner-box">
-          <h3>Female Partner</h3>
-          <div class="input-group">
-            <label for="femaleName">Name</label>
-            <input type="text" id="femaleName" placeholder="e.g., Ananya" required />
-          </div>
-          <div class="input-group">
-            <label for="femaleDob">Date of Birth</label>
-            <input type="date" id="femaleDob" required />
-          </div>
-        </div>
+            <div id="signDetail" class="result-panel">
+                <div class="sign-icon-box" id="signIcon">♈</div>
+                <div class="result-details">
+                    <div class="sign-title-row">
+                        <h3 id="signName">Aries</h3>
+                        <span id="signElement" class="element-badge">Fire</span>
+                    </div>
+                    <p class="date-range" id="signDates">Mar 21 – Apr 19</p>
+                    <p id="signQualities" class="description"></p>
+                    <div id="signStrengths" class="tag-list"></div>
+                </div>
+            </div>
+        </section>
 
-        <div class="compat-submit">
-          <button type="submit" class="btn btn-primary">Calculate Harmony</button>
-        </div>
-      </form>
+        <!-- 3. Compatibility Checker -->
+        <section id="compatibility-section" class="glass-card section">
+            <div class="section-header">
+                <h2>Love Compatibility Checker</h2>
+                <p>Compare Mulank synergy and Sun Sign element harmony between two partners.</p>
+            </div>
 
-      <div id="compatResult" class="result-panel compat-result hidden">
-        <div class="ring-wrapper">
-          <svg class="progress-ring" width="140" height="140">
-            <circle class="progress-ring-bg" stroke-width="10" fill="transparent" r="58" cx="70" cy="70" />
-            <circle id="progressCircle" class="progress-ring-fill" stroke-width="10" fill="transparent" r="58" cx="70" cy="70" />
-          </svg>
-          <div class="ring-text">
-            <span id="compatScore">0%</span>
-            <small>Harmony</small>
-          </div>
-        </div>
-        <div class="result-details">
-          <h3 id="compatTitle">Cosmic Match</h3>
-          <p id="compatBreakdown" class="step-math"></p>
-          <p id="compatSummary" class="description"></p>
-        </div>
-      </div>
-    </section>
-  </main>
+            <form id="compatForm" class="compat-grid">
+                <div class="partner-box">
+                    <h3>Male Partner</h3>
+                    <div class="input-group">
+                        <label for="maleName">Name</label>
+                        <input type="text" id="maleName" placeholder="e.g., Rohan" required />
+                    </div>
+                    <div class="input-group">
+                        <label for="maleDob">Date of Birth</label>
+                        <input type="date" id="maleDob" required />
+                    </div>
+                </div>
 
-  <footer class="footer">
-    <p>CosmicSync Astrology • Built step-by-step for full-stack deployment</p>
-  </footer>
+                <div class="partner-box">
+                    <h3>Female Partner</h3>
+                    <div class="input-group">
+                        <label for="femaleName">Name</label>
+                        <input type="text" id="femaleName" placeholder="e.g., Ananya" required />
+                    </div>
+                    <div class="input-group">
+                        <label for="femaleDob">Date of Birth</label>
+                        <input type="date" id="femaleDob" required />
+                    </div>
+                </div>
 
-  <script src="script.js"></script>
+                <div class="compat-submit">
+                    <button type="submit" class="btn btn-primary">Calculate Harmony</button>
+                </div>
+            </form>
+
+            <div id="compatResult" class="result-panel compat-result hidden">
+                <div class="ring-wrapper">
+                    <svg class="progress-ring" width="140" height="140">
+                        <circle class="progress-ring-bg" stroke-width="10" fill="transparent" r="58" cx="70" cy="70" />
+                        <circle id="progressCircle" class="progress-ring-fill" stroke-width="10" fill="transparent"
+                            r="58" cx="70" cy="70" />
+                    </svg>
+                    <div class="ring-text">
+                        <span id="compatScore">0%</span>
+                        <small>Harmony</small>
+                    </div>
+                </div>
+                <div class="result-details">
+                    <h3 id="compatTitle">Cosmic Match</h3>
+                    <p id="compatBreakdown" class="step-math"></p>
+                    <p id="compatSummary" class="description"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>CosmicSync Astrology • Built step-by-step for full-stack deployment</p>
+    </footer>
+
+    <script src="script.js"></script>
 </body>
+
 </html>

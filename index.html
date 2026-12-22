@@ -17,19 +17,40 @@
 </head>
 
 <body>
+
+
     <!-- Dynamic Space Canvas -->
     <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+    <!-- Orbital Preloader -->
+    <div id="cosmicPreloader" class="preloader" role="status" aria-live="polite" aria-label="Loading CosmicSync">
+        <div class="preloader-orbit">
+            <div class="preloader-core"></div>
 
+            <div class="orbit-track orbit-1">
+                <span class="orbit-planet planet-1"></span>
+            </div>
+
+            <div class="orbit-track orbit-2">
+                <span class="orbit-planet planet-2"></span>
+            </div>
+
+            <div class="orbit-track orbit-3">
+                <span class="orbit-planet planet-3"></span>
+            </div>
+        </div>
+        <p class="preloader-text">Aligning the Cosmos...</p>
+    </div>
     <!-- Navigation -->
     <header class="navbar">
         <div class="nav-container">
-            <a href="#hero" class="logo">
+            <a href="#hero" data-view="hero" class="logo">
                 <span class="logo-dot"></span> CosmicSync
             </a>
             <nav class="nav-links">
-                <a href="#mulank-section">Mulank</a>
-                <a href="#sunsign-section">Sun Sign</a>
-                <a href="#compatibility-section">Compatibility</a>
+                <a href="#hero" data-view="hero" class="active">Home</a>
+                <a href="#mulank-section" data-view="mulank-section">Mulank</a>
+                <a href="#sunsign-section" data-view="sunsign-section">Sun Sign</a>
+                <a href="#compatibility-section" data-view="compatibility-section">Compatibility</a>
             </nav>
         </div>
     </header>
@@ -44,8 +65,9 @@
                 the stars.
             </p>
             <div class="hero-actions">
-                <a href="#mulank-section" class="btn btn-primary">Calculate Mulank</a>
-                <a href="#compatibility-section" class="btn btn-secondary">Check Compatibility</a>
+                <a href="#mulank-section" data-view="mulank-section" class="btn btn-primary">Calculate Mulank</a>
+                <a href="#compatibility-section" data-view="compatibility-section" class="btn btn-secondary">Check
+                    Compatibility</a>
             </div>
         </section>
 
@@ -162,7 +184,14 @@
     </main>
 
     <footer class="footer">
-        <p>CosmicSync Astrology • Built step-by-step for full-stack deployment</p>
+        <a href="https://www.instagram.com/mohuathisside/" target="_blank" rel="noopener noreferrer" class="insta-link"
+            aria-label="Follow @mohuathisside on Instagram">
+            <svg class="insta-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95h-8.5Zm9.65 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM12 6.85a5.15 5.15 0 1 1 0 10.3 5.15 5.15 0 0 1 0-10.3Zm0 1.8a3.35 3.35 0 1 0 0 6.7 3.35 3.35 0 0 0 0-6.7Z" />
+            </svg>
+            <span>@mohuathisside</span>
+        </a>
     </footer>
 
     <script src="script.js"></script>

@@ -317,7 +317,23 @@ window.addEventListener("blur", () => {
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 requestAnimationFrame(animateSpace);
+
 // ===== 2. Astrology Data =====
+const MONTH_THEMES = {
+  1: { label: "Winter Frost", img: "assets/months/01-jan.jpg" },
+  2: { label: "Late Thaw", img: "assets/months/02-feb.jpg" },
+  3: { label: "Spring Equinox", img: "assets/months/03-mar.jpg" },
+  4: { label: "Petal Shower", img: "assets/months/04-apr.jpg" },
+  5: { label: "Emerald Bloom", img: "assets/months/05-may.jpg" },
+  6: { label: "Solstice Glow", img: "assets/months/06-jun.jpg" },
+  7: { label: "Solar Gold", img: "assets/months/07-jul.jpg" },
+  8: { label: "Perseid Dusk", img: "assets/months/08-aug.jpg" },
+  9: { label: "Monsoon Rain", img: "assets/months/09-sep.jpg" },
+  10: { label: "Amber Autumn", img: "assets/months/10-oct.jpg" },
+  11: { label: "Misty Twilight", img: "assets/months/11-nov.jpg" },
+  12: { label: "Snowfall Night", img: "assets/months/12-dec.jpg" }
+};
+
 const MULANK_DATA = {
   1: { planet: "Sun (Surya)", desc: "Natural-born leaders who are ambitious, independent, and driven by purpose.", traits: ["Leadership", "Confidence", "Originality", "Determination"] },
   2: { planet: "Moon (Chandra)", desc: "Intuitive, empathetic, and diplomatic souls who thrive in harmony and creativity.", traits: ["Empathy", "Intuition", "Creativity", "Diplomacy"] },
@@ -331,18 +347,18 @@ const MULANK_DATA = {
 };
 
 const SUN_SIGNS = [
-  { name: "Aries", symbol: "♈", dates: "Mar 21 – Apr 19", element: "Fire", qualities: "Bold, energetic, and pioneering. Aries loves taking initiative and thrives on exciting challenges.", strengths: ["Brave", "Direct", "Passionate", "Competitive"] },
-  { name: "Taurus", symbol: "♉", dates: "Apr 20 – May 20", element: "Earth", qualities: "Reliable, patient, and grounded. Taurus values stability, loyalty, and life's finer comforts.", strengths: ["Loyal", "Steady", "Practical", "Sensory"] },
-  { name: "Gemini", symbol: "♊", dates: "May 21 – Jun 20", element: "Air", qualities: "Curious, witty, and social. Gemini adapts quickly and brings fresh ideas to every conversation.", strengths: ["Versatile", "Expressive", "Quick", "Friendly"] },
-  { name: "Cancer", symbol: "♋", dates: "Jun 21 – Jul 22", element: "Water", qualities: "Nurturing, intuitive, and protective. Cancer leads with emotional depth and fierce devotion.", strengths: ["Caring", "Intuitive", "Devoted", "Imaginative"] },
-  { name: "Leo", symbol: "♌", dates: "Jul 23 – Aug 22", element: "Fire", qualities: "Charismatic, warm-hearted, and creative. Leo naturally lights up the room and inspires confidence.", strengths: ["Generous", "Proud", "Creative", "Warm"] },
-  { name: "Virgo", symbol: "♍", dates: "Aug 23 – Sep 22", element: "Earth", qualities: "Thoughtful, analytical, and precise. Virgo cares deeply about helping others and perfecting details.", strengths: ["Organized", "Kind", "Sharp", "Dependable"] },
-  { name: "Libra", symbol: "♎", dates: "Sep 23 – Oct 22", element: "Air", qualities: "Balanced, diplomatic, and aesthetic. Libra seeks fairness, peace, and meaningful partnerships.", strengths: ["Fair", "Charming", "Social", "Artistic"] },
-  { name: "Scorpio", symbol: "♏", dates: "Oct 23 – Nov 21", element: "Water", qualities: "Intense, perceptive, and resourceful. Scorpio values honesty, loyalty, and deep transformation.", strengths: ["Focused", "Loyal", "Fearless", "Magnetic"] },
-  { name: "Sagittarius", symbol: "♐", dates: "Nov 22 – Dec 21", element: "Fire", qualities: "Adventurous, philosophical, and optimistic. Sagittarius loves freedom, travel, and big ideas.", strengths: ["Honest", "Cheerful", "Bold", "Open-minded"] },
-  { name: "Capricorn", symbol: "♑", dates: "Dec 22 – Jan 19", element: "Earth", qualities: "Disciplined, ambitious, and wise. Capricorn steadily climbs toward meaningful long-term goals.", strengths: ["Responsible", "Patient", "Strategic", "Loyal"] },
-  { name: "Aquarius", symbol: "♒", dates: "Jan 20 – Feb 18", element: "Air", qualities: "Original, visionary, and independent. Aquarius thinks ahead of its time and values individuality.", strengths: ["Inventive", "Humanitarian", "Clever", "Free"] },
-  { name: "Pisces", symbol: "♓", dates: "Feb 19 – Mar 20", element: "Water", qualities: "Compassionate, dreamy, and artistic. Pisces connects deeply with imagination and empathy.", strengths: ["Gentle", "Wise", "Creative", "Empathetic"] }
+  { name: "Aries", symbol: "♈", dates: "Mar 21 – Apr 19", primaryMonth: 4, element: "Fire", qualities: "Bold, energetic, and pioneering. Aries loves taking initiative and thrives on exciting challenges.", strengths: ["Brave", "Direct", "Passionate", "Competitive"] },
+  { name: "Taurus", symbol: "♉", dates: "Apr 20 – May 20", primaryMonth: 5, element: "Earth", qualities: "Reliable, patient, and grounded. Taurus values stability, loyalty, and life's finer comforts.", strengths: ["Loyal", "Steady", "Practical", "Sensory"] },
+  { name: "Gemini", symbol: "♊", dates: "May 21 – Jun 20", primaryMonth: 6, element: "Air", qualities: "Curious, witty, and social. Gemini adapts quickly and brings fresh ideas to every conversation.", strengths: ["Versatile", "Expressive", "Quick", "Friendly"] },
+  { name: "Cancer", symbol: "♋", dates: "Jun 21 – Jul 22", primaryMonth: 7, element: "Water", qualities: "Nurturing, intuitive, and protective. Cancer leads with emotional depth and fierce devotion.", strengths: ["Caring", "Intuitive", "Devoted", "Imaginative"] },
+  { name: "Leo", symbol: "♌", dates: "Jul 23 – Aug 22", primaryMonth: 8, element: "Fire", qualities: "Charismatic, warm-hearted, and creative. Leo naturally lights up the room and inspires confidence.", strengths: ["Generous", "Proud", "Creative", "Warm"] },
+  { name: "Virgo", symbol: "♍", dates: "Aug 23 – Sep 22", primaryMonth: 9, element: "Earth", qualities: "Thoughtful, analytical, and precise. Virgo cares deeply about helping others and perfecting details.", strengths: ["Organized", "Kind", "Sharp", "Dependable"] },
+  { name: "Libra", symbol: "♎", dates: "Sep 23 – Oct 22", primaryMonth: 10, element: "Air", qualities: "Balanced, diplomatic, and aesthetic. Libra seeks fairness, peace, and meaningful partnerships.", strengths: ["Fair", "Charming", "Social", "Artistic"] },
+  { name: "Scorpio", symbol: "♏", dates: "Oct 23 – Nov 21", primaryMonth: 11, element: "Water", qualities: "Intense, perceptive, and resourceful. Scorpio values honesty, loyalty, and deep transformation.", strengths: ["Focused", "Loyal", "Fearless", "Magnetic"] },
+  { name: "Sagittarius", symbol: "♐", dates: "Nov 22 – Dec 21", primaryMonth: 12, element: "Fire", qualities: "Adventurous, philosophical, and optimistic. Sagittarius loves freedom, travel, and big ideas.", strengths: ["Honest", "Cheerful", "Bold", "Open-minded"] },
+  { name: "Capricorn", symbol: "♑", dates: "Dec 22 – Jan 19", primaryMonth: 1, element: "Earth", qualities: "Disciplined, ambitious, and wise. Capricorn steadily climbs toward meaningful long-term goals.", strengths: ["Responsible", "Patient", "Strategic", "Loyal"] },
+  { name: "Aquarius", symbol: "♒", dates: "Jan 20 – Feb 18", primaryMonth: 2, element: "Air", qualities: "Original, visionary, and independent. Aquarius thinks ahead of its time and values individuality.", strengths: ["Inventive", "Humanitarian", "Clever", "Free"] },
+  { name: "Pisces", symbol: "♓", dates: "Feb 19 – Mar 20", primaryMonth: 3, element: "Water", qualities: "Compassionate, dreamy, and artistic. Pisces connects deeply with imagination and empathy.", strengths: ["Gentle", "Wise", "Creative", "Empathetic"] }
 ];
 
 const ELEMENT_SYNERGY = {
@@ -385,17 +401,27 @@ function renderTags(containerId, items) {
   el.innerHTML = items.map(item => `<span class="tag">${item}</span>`).join("");
 }
 
+function applyMonthBackdrop(el, month) {
+  const theme = MONTH_THEMES[month];
+  if (!theme || !el) return;
+  el.style.setProperty("--month-bg", `url("${theme.img}")`);
+}
+
 // ===== 4. Sun Sign Grid =====
 const signGrid = document.getElementById("signGrid");
 
-function showSignDetail(signName) {
+function showSignDetail(signName, overrideMonth = null) {
   const sign = SUN_SIGNS.find(s => s.name === signName) || SUN_SIGNS[0];
+  const activeMonth = overrideMonth || sign.primaryMonth || 3;
+
   document.getElementById("signIcon").textContent = sign.symbol;
   document.getElementById("signName").textContent = sign.name;
   document.getElementById("signElement").textContent = sign.element;
-  document.getElementById("signDates").textContent = sign.dates;
+  document.getElementById("signDates").textContent = `${sign.dates} • ${MONTH_THEMES[activeMonth]?.label || ""}`;
   document.getElementById("signQualities").textContent = sign.qualities;
   renderTags("signStrengths", sign.strengths);
+
+  applyMonthBackdrop(document.getElementById("signDetail"), activeMonth);
 
   document.querySelectorAll(".sign-card").forEach(card => {
     card.classList.toggle("active", card.dataset.sign === sign.name);
@@ -407,6 +433,13 @@ SUN_SIGNS.forEach(sign => {
   btn.type = "button";
   btn.className = "sign-card";
   btn.dataset.sign = sign.name;
+
+  const cardMonth = sign.primaryMonth || 3;
+  const theme = MONTH_THEMES[cardMonth];
+  if (theme?.img) {
+    btn.style.setProperty("--card-bg", `url("${theme.img}")`);
+  }
+
   btn.innerHTML = `
     <span class="symbol">${sign.symbol}</span>
     <span class="name">${sign.name}</span>
@@ -437,9 +470,9 @@ document.getElementById("dobForm").addEventListener("submit", (e) => {
   renderTags("mulankTraits", info.traits);
   document.getElementById("mulankResult").classList.remove("hidden");
 
-  // Sync Sun Sign automatically
+  // Sync Sun Sign automatically with the user's DOB month backdrop
   const signName = getSunSign(month, day);
-  showSignDetail(signName);
+  showSignDetail(signName, month);
 });
 
 // ===== 6. Compatibility Checker =====
@@ -492,6 +525,7 @@ document.getElementById("compatForm").addEventListener("submit", (e) => {
   document.getElementById("compatSummary").textContent = summary;
   document.getElementById("compatResult").classList.remove("hidden");
 });
+
 // ===== 7. Subtle Glowing Cursor & Scroll-Reveal =====
 (() => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -569,4 +603,81 @@ document.getElementById("compatForm").addEventListener("submit", (e) => {
   );
 
   revealTargets.forEach((el) => observer.observe(el));
+})();
+
+// ===== 8. Orbital Preloader Dismiss =====
+(() => {
+  const preloader = document.getElementById("cosmicPreloader");
+  if (!preloader) return;
+
+  const minDisplayMs = 1100;
+  const startTime = performance.now();
+  let dismissed = false;
+
+  const hidePreloader = () => {
+    if (dismissed) return;
+    dismissed = true;
+    preloader.classList.add("is-hidden");
+    window.setTimeout(() => {
+      preloader.remove();
+    }, 750);
+  };
+
+  const scheduleHide = () => {
+    const elapsed = performance.now() - startTime;
+    const remaining = Math.max(0, minDisplayMs - elapsed);
+    window.setTimeout(hidePreloader, remaining);
+  };
+
+  if (document.readyState === "complete") {
+    scheduleHide();
+  } else {
+    window.addEventListener("load", scheduleHide, { once: true });
+  }
+
+  // Safety fallback so a slow network never traps the screen
+  window.setTimeout(hidePreloader, 4500);
+})();
+
+// ===== 9. Separate View Switcher (SPA Tabs) =====
+(() => {
+  const sectionIds = [
+    "hero",
+    "mulank-section",
+    "sunsign-section",
+    "compatibility-section"
+  ];
+
+  const sections = sectionIds
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  sections.forEach((sec) => sec.classList.add("view-section"));
+
+  const navLinks = document.querySelectorAll(".nav-links a[data-view]");
+  const triggers = document.querySelectorAll("[data-view]");
+
+  function showView(targetId) {
+    const validId = sectionIds.includes(targetId) ? targetId : "hero";
+
+    sections.forEach((sec) => {
+      sec.classList.toggle("is-active", sec.id === validId);
+    });
+
+    navLinks.forEach((link) => {
+      link.classList.toggle("active", link.dataset.view === validId);
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  triggers.forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      showView(el.dataset.view);
+    });
+  });
+
+  // Start on the Hero view
+  showView("hero");
 })();

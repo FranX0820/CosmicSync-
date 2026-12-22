@@ -126,16 +126,19 @@ body {
 }
 
 .hero h1 {
-  font-family: var(--font-script);
-  font-weight: 400;
-  font-size: clamp(3rem, 7.5vw, 5.2rem);
-  line-height: 1.08;
-  letter-spacing: 0.02em;
-  margin-bottom: 1rem;
+    font-family: var(--font-script);
+    font-weight: 400;
+    font-size: clamp(3rem, 7.5vw, 5.2rem);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    margin-bottom: 1rem;
 }
+
 .hero h1 .gradient-text {
-  padding-right: 0.08em; /* prevents cursive tail clipping on the final 't' */
+    padding-right: 0.08em;
+    /* prevents cursive tail clipping on the final 't' */
 }
+
 .gradient-text {
     background: linear-gradient(90deg, #62c4ff, #b3e5ff, #5d8bff);
     -webkit-background-clip: text;
@@ -572,4 +575,246 @@ body.cursor-active .cursor-glow {
         transform: none;
         transition: none;
     }
+}
+
+/* Orbital Preloader */
+.preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.35rem;
+    background: radial-gradient(circle at center, #0e1d44 0%, #050916 62%, #020308 100%);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.65s ease;
+}
+
+.preloader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.preloader-orbit {
+    position: relative;
+    width: 176px;
+    height: 176px;
+    display: grid;
+    place-items: center;
+}
+
+.preloader-core {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #e8f6ff 0%, #56b4ff 55%, #1d4ed8 100%);
+    box-shadow: 0 0 24px rgba(86, 180, 255, 0.9), 0 0 54px rgba(45, 140, 255, 0.45);
+    animation: corePulse 2.2s ease-in-out infinite;
+}
+
+.orbit-track {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(138, 208, 255, 0.24);
+}
+
+.orbit-1 {
+    width: 74px;
+    height: 74px;
+    animation: orbitSpin 2.6s linear infinite;
+}
+
+.orbit-2 {
+    width: 122px;
+    height: 122px;
+    animation: orbitSpin 4.4s linear infinite reverse;
+}
+
+.orbit-3 {
+    width: 172px;
+    height: 172px;
+    animation: orbitSpin 6.8s linear infinite;
+}
+
+.orbit-planet {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+}
+
+.planet-1 {
+    width: 10px;
+    height: 10px;
+    background: #8ad0ff;
+    box-shadow: 0 0 12px rgba(138, 208, 255, 0.95);
+}
+
+.planet-2 {
+    width: 13px;
+    height: 13px;
+    background: #45e6b0;
+    box-shadow: 0 0 14px rgba(69, 230, 176, 0.85);
+}
+
+.planet-3 {
+    width: 15px;
+    height: 15px;
+    background: #7c9cff;
+    box-shadow: 0 0 16px rgba(124, 156, 255, 0.9);
+}
+
+.preloader-text {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.85rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-bright, #8ad0ff);
+    animation: textFade 1.8s ease-in-out infinite;
+}
+
+@keyframes orbitSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes corePulse {
+
+    0%,
+    100% {
+        transform: scale(0.92);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+@keyframes textFade {
+
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .preloader {
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .preloader-core,
+    .orbit-1,
+    .orbit-2,
+    .orbit-3,
+    .preloader-text {
+        animation: none;
+    }
+}
+
+/* Separate View Mode */
+.view-section {
+    display: none;
+}
+
+.view-section.is-active {
+    display: block;
+    animation: viewFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nav-links a.active {
+    color: var(--accent-bright);
+    font-weight: 600;
+    text-shadow: 0 0 12px rgba(86, 180, 255, 0.45);
+}
+
+@keyframes viewFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.insta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    transition: color 0.2s ease, transform 0.2s ease, text-shadow 0.2s ease;
+}
+
+.insta-link:hover {
+    color: var(--accent-bright);
+    transform: translateY(-1px);
+    text-shadow: 0 0 12px rgba(86, 180, 255, 0.45);
+}
+
+.insta-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+#signDetail {
+    position: relative;
+    overflow: hidden;
+    --month-bg: none;
+    --month-tint: rgba(86, 180, 255, 0.14);
+    background:
+        linear-gradient(125deg, rgba(4, 8, 22, 0.88) 0%, rgba(7, 15, 38, 0.72) 55%, rgba(4, 8, 22, 0.9) 100%),
+        var(--month-bg) center / cover no-repeat;
+    border-color: rgba(138, 208, 255, 0.32);
+    transition: background-image 0.45s ease, border-color 0.3s ease;
+}
+
+#signDetail>* {
+    position: relative;
+    z-index: 1;
+}
+
+.sign-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.sign-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(5, 10, 26, 0.76) 0%, rgba(4, 8, 20, 0.92) 100%),
+        var(--card-bg, none) center / cover no-repeat;
+    opacity: 0.55;
+    z-index: 0;
+    transition: opacity 0.25s ease, transform 0.35s ease;
+}
+
+.sign-card:hover::before,
+.sign-card.active::before {
+    opacity: 0.85;
+    transform: scale(1.04);
+}
+
+.sign-card>* {
+    position: relative;
+    z-index: 1;
 }

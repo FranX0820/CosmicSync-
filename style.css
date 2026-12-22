@@ -8,6 +8,7 @@
     --text-main: #eef4ff;
     --text-muted: #9eb0d1;
     --success: #45e6b0;
+    --font-script: "Great Vibes", cursive;
     --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
     --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -125,12 +126,16 @@ body {
 }
 
 .hero h1 {
-    font-size: clamp(2.2rem, 5vw, 3.6rem);
-    font-weight: 800;
-    line-height: 1.15;
-    margin-bottom: 1rem;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3rem, 7.5vw, 5.2rem);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  margin-bottom: 1rem;
 }
-
+.hero h1 .gradient-text {
+  padding-right: 0.08em; /* prevents cursive tail clipping on the final 't' */
+}
 .gradient-text {
     background: linear-gradient(90deg, #62c4ff, #b3e5ff, #5d8bff);
     -webkit-background-clip: text;

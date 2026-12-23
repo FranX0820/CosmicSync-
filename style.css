@@ -818,3 +818,9 @@ body.cursor-active .cursor-glow {
     position: relative;
     z-index: 1;
 }
+
+.tag-score {
+    background: rgba(86, 180, 255, 0.14);
+    border-color: rgba(86, 180, 255, 0.42);
+    color: var(--accent-bright);
+}

@@ -368,6 +368,24 @@ const ELEMENT_SYNERGY = {
   "Water-Water": 89
 };
 
+const PLANET_AFFINITY = {
+  friendly: new Set([
+    "1-2", "1-3", "1-9",
+    "2-5",
+    "3-9",
+    "4-7", "4-8",
+    "5-6",
+    "6-8"
+  ]),
+  clash: new Set([
+    "1-8",
+    "2-4", "2-8",
+    "4-9",
+    "5-2",
+    "6-1"
+  ])
+};
+
 // ===== 3. Helper Functions =====
 function calculateMulank(day) {
   let steps = [String(day)];
@@ -379,6 +397,28 @@ function calculateMulank(day) {
     num = sum;
   }
   return { mulank: num, steps: steps.join(" → ") };
+}
+
+function calculateBhagyankFromParts(year, month, day) {
+  const digits = `${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`
+    .split("")
+    .map(Number);
+  let sum = digits.reduce((acc, n) => acc + n, 0);
+  while (sum > 9) {
+    sum = String(sum)
+      .split("")
+      .map(Number)
+      .reduce((acc, n) => acc + n, 0);
+  }
+  return sum;
+}
+
+function getNumberAffinityScore(a, b) {
+  if (a === b) return 86;
+  const pairKey = [Math.min(a, b), Math.max(a, b)].join("-");
+  if (PLANET_AFFINITY.friendly.has(pairKey)) return 94;
+  if (PLANET_AFFINITY.clash.has(pairKey)) return 56;
+  return 76;
 }
 
 function getSunSign(month, day) {
@@ -493,18 +533,24 @@ document.getElementById("compatForm").addEventListener("submit", (e) => {
   const femaleDob = document.getElementById("femaleDob").value;
   if (!maleDob || !femaleDob) return;
 
-  const [, mMonth, mDay] = maleDob.split("-").map(Number);
-  const [, fMonth, fDay] = femaleDob.split("-").map(Number);
+  const [mYear, mMonth, mDay] = maleDob.split("-").map(Number);
+  const [fYear, fMonth, fDay] = femaleDob.split("-").map(Number);
 
   const mMulank = calculateMulank(mDay).mulank;
   const fMulank = calculateMulank(fDay).mulank;
+  const mBhagyank = calculateBhagyankFromParts(mYear, mMonth, mDay);
+  const fBhagyank = calculateBhagyankFromParts(fYear, fMonth, fDay);
+
   const mSign = SUN_SIGNS.find(s => s.name === getSunSign(mMonth, mDay));
   const fSign = SUN_SIGNS.find(s => s.name === getSunSign(fMonth, fDay));
 
   const elementScore = getElementScore(mSign.element, fSign.element);
-  const mulankDiff = Math.abs(mMulank - fMulank);
-  const mulankBonus = mulankDiff === 0 ? 6 : (mulankDiff === 2 || mulankDiff === 4 ? 5 : mulankDiff === 1 ? -4 : 2);
-  const finalScore = Math.max(52, Math.min(98, elementScore + mulankBonus));
+  const mulankScore = getNumberAffinityScore(mMulank, fMulank);
+  const bhagyankScore = getNumberAffinityScore(mBhagyank, fBhagyank);
+
+  const weightedScore =
+    elementScore * 0.45 + mulankScore * 0.30 + bhagyankScore * 0.25;
+  const finalScore = Math.max(45, Math.min(99, Math.round(weightedScore)));
 
   const offset = circumference - (finalScore / 100) * circumference;
   circle.style.strokeDashoffset = offset;
@@ -512,16 +558,28 @@ document.getElementById("compatForm").addEventListener("submit", (e) => {
   document.getElementById("compatScore").textContent = `${finalScore}%`;
   document.getElementById("compatTitle").textContent = `${maleName} & ${femaleName}`;
   document.getElementById("compatBreakdown").textContent =
-    `${mSign.name} (${mSign.element}, Mulank ${mMulank})  ×  ${fSign.name} (${fSign.element}, Mulank ${fMulank})`;
+    `${mSign.name} (M${mMulank}/B${mBhagyank})  ×  ${fSign.name} (M${fMulank}/B${fBhagyank})`;
+
+  const subscoresEl = document.getElementById("compatSubscores");
+  if (subscoresEl) {
+    subscoresEl.innerHTML = [
+      `Elements: ${elementScore}%`,
+      `Mulank Sync: ${mulankScore}%`,
+      `Bhagyank: ${bhagyankScore}%`
+    ]
+      .map((label) => `<span class="tag tag-score">${label}</span>`)
+      .join("");
+  }
 
   let summary = "";
   if (finalScore >= 85) {
-    summary = "A magnetic celestial match! Your elements naturally uplift each other, and your Mulank energies flow in strong mutual understanding.";
+    summary = "A magnetic celestial match! Your elements naturally uplift each other, and your Mulank and Bhagyank energies align smoothly.";
   } else if (finalScore >= 70) {
     summary = "A balanced and promising bond. With open communication, your contrasting traits will complement and help both of you grow.";
   } else {
     summary = "A dynamic pairing of opposites. You bring very different perspectives to the table—patience and curiosity turn friction into strength.";
   }
+
   document.getElementById("compatSummary").textContent = summary;
   document.getElementById("compatResult").classList.remove("hidden");
 });
